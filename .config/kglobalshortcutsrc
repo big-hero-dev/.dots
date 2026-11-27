@@ -9,7 +9,7 @@ Switch to Next Keyboard Layout=Meta+Alt+K,Meta+Alt+K,Switch to Next Keyboard Lay
 _k_friendly_name=Keyboard Layout Switcher
 
 [com.anthropic.Claude]
-6CA21426B3402A5D90F54D845F33E72C-Ctrl+Alt+Space=Ctrl+Alt+Space,Ctrl+Alt+Space,Claude shortcut: Ctrl+Alt+Space
+6CA21426B3402A5D90F54D845F33E72C-Ctrl+Alt+Space=Ctrl+Alt+Space\tMeta+C,Ctrl+Alt+Space,Claude shortcut: Ctrl+Alt+Space
 _k_friendly_name=Claude
 
 [kmix]
@@ -262,34 +262,34 @@ view_zoom_in=Meta++\tMeta+=,Meta++\tMeta+=,Zoom In
 view_zoom_out=Meta+-,Meta+-,Zoom Out
 
 [kwin][$InverseAction]
-Cycle Overview Opposite=Cycle Overview
-Increase Opacity=Decrease Opacity
-MoveZoomRight=MoveZoomLeft
-MoveZoomUp=MoveZoomDown
+Cycle Overview=Cycle Overview Opposite
+Decrease Opacity=Increase Opacity
+MoveZoomDown=MoveZoomUp
+MoveZoomLeft=MoveZoomRight
 Switch One Desktop Up=Switch One Desktop Down
-Switch One Desktop to the Left=Switch One Desktop to the Right
+Switch One Desktop to the Right=Switch One Desktop to the Left
 Switch Window Right=Switch Window Left
 Switch Window Up=Switch Window Down
-Switch to Previous Desktop=Switch to Next Desktop
+Switch to Next Desktop=Switch to Previous Desktop
 Switch to Previous Screen=Switch to Next Screen
 Switch to Screen Below=Switch to Screen Above
 Switch to Screen to the Right=Switch to Screen to the Left
 Walk Through Windows=Walk Through Windows (Reverse)
-Walk Through Windows Alternative=Walk Through Windows Alternative (Reverse)
+Walk Through Windows Alternative (Reverse)=Walk Through Windows Alternative
 Walk Through Windows of Current Application (Reverse)=Walk Through Windows of Current Application
 Walk Through Windows of Current Application Alternative (Reverse)=Walk Through Windows of Current Application Alternative
-Window Grow Vertical=Window Shrink Vertical
+Window Grow Horizontal=Window Shrink Horizontal
+Window Lower=Window Raise
 Window One Desktop Down=Window One Desktop Up
 Window One Desktop to the Left=Window One Desktop to the Right
 Window One Screen Down=Window One Screen Up
-Window One Screen to the Left=Window One Screen to the Right
-Window Pack Down=Window Pack Up
-Window Pack Right=Window Pack Left
-Window Raise=Window Lower
-Window Shrink Horizontal=Window Grow Horizontal
+Window One Screen to the Right=Window One Screen to the Left
+Window Pack Left=Window Pack Right
+Window Pack Up=Window Pack Down
+Window Shrink Vertical=Window Grow Vertical
 Window to Next Desktop=Window to Previous Desktop
 Window to Next Screen=Window to Previous Screen
-view_zoom_out=view_zoom_in
+view_zoom_in=view_zoom_out
 
 [kwin][Global Shortcuts]
 _k_friendly_name=
