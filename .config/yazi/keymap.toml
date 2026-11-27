@@ -167,6 +167,7 @@ keymap = [
 [input]
 
 keymap = [
+	{ on = [ "<Backspace>" ], run = "backspace",       desc = "Delete the character before the cursor" },
 	{ on = [ "<C-q>" ],       run = "close",          desc = "Cancel input" },
 	{ on = [ "<Enter>" ],     run = "close --submit", desc = "Submit the input" },
 	{ on = [ "<Esc>" ],       run = "escape",         desc = "Go back the normal mode, or cancel input" },
