@@ -176,9 +176,9 @@ vim.diagnostic.config({
 			[vim.diagnostic.severity.INFO] = " ",
 		},
 	},
-	virtual_text = false,
+	virtual_text = true,
 	underline = true,
-	update_in_insert = false,
+	update_in_insert = true,
 })
 
 -- Endhints

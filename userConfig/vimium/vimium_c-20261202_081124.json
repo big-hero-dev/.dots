@@ -1,12 +1,26 @@
 {
 	"name": "Vimium C",
-	"@time": "8/18/2026, 1:36:24 PM",
-	"time": 1787034984144,
+	"@time": "08:11:24 2/12/2026",
+	"time": 1796173884101,
 	"environment": {
-		"extension": "2.12.3",
+		"extension": "2.13.3",
 		"platform": "linux",
 		"firefox": 153
 	},
+	"exclusionRules": [
+		{
+			"passKeys": "",
+			"pattern": ":https://mail.google.com/"
+		},
+		{
+			"passKeys": "",
+			"pattern": ":https://chat.zalo.me/"
+		},
+		{
+			"passKeys": "",
+			"pattern": ":https://claude.ai/"
+		}
+	],
 	"keyLayout": 2,
 	"keyMappings": [
 		"#!no-check",

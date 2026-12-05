@@ -49,6 +49,7 @@ function M.setup_core()
 		mappings = { basic = false },
 		autocommands = { basic = false },
 	})
+	require("mini.align").setup({})
 	require("mini.icons").setup({})
 	require("mini.git").setup({})
 	require("mini.diff").setup({})
