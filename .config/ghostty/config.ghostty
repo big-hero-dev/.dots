@@ -2,6 +2,7 @@ theme = gruvbox-material-soft-dark
 
 adjust-box-thickness = -50%
 adjust-underline-thickness = -50%
+adjust-icon-height = -40%
 bell-features = no-system
 cursor-style = block
 cursor-style-blink = true
