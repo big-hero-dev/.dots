@@ -44,13 +44,15 @@ map("n", "<leader>lc", toggle_layout, { desc = "Toggle Colemak layout" })
 ----------------------------------------------------------------------
 map("n", "<leader>w", "<cmd>w<cr>", { desc = "Save file" })
 map("n", "<leader>q", "<cmd>q<cr>", { desc = "Quit file" })
-map("n", "x", '"_x', { desc = "Delete without yank" })
+
 map("n", "+", "<C-a>", { desc = "Increment number" })
 map("n", "-", "<C-x>", { desc = "Decrement number" })
-map("n", "ss", "<cmd>split<CR><C-w>w", { desc = "Horizontal split" })
-map("n", "sv", "<cmd>vsplit<CR><C-w>w", { desc = "Vertical split" })
+map("n", "ss", ":split<Return>", { desc = "Horizontal split" })
+map("n", "sv", ":vsplit<Return>", { desc = "Vertical split" })
 map("n", "<C-d>", "<C-d>zz", { desc = "Scroll down centered" })
 map("n", "<C-u>", "<C-u>zz", { desc = "Scroll up centered" })
+map("n", "<C-a>", "gg<S-v>G", { desc = "Select all" })
+map("n", "dw", 'vb"_d', { desc = "Delete a word backwards" })
 
 ----------------------------------------------------------------------
 -- Move lines (Colemak-aware)
@@ -78,8 +80,8 @@ map("c", "<C-e>", "<C-p>")
 ----------------------------------------------------------------------
 -- Buffers
 ----------------------------------------------------------------------
-map("n", "<Tab>", "<cmd>bn<cr>")
-map("n", "<S-Tab>", "<cmd>bp<cr>")
+map("n", "<Tab>", ":bn<CR>")
+map("n", "<S-Tab>", ":bp<CR>")
 
 ----------------------------------------------------------------------
 -- Misc
@@ -92,6 +94,13 @@ map({ "n", "v" }, "s", "<Nop>")
 
 map("t", "<C-x>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
 
+map("n", "<leader>j", function()
+	require("core.utils").open_package_json()
+end, { desc = "Open package.json in floating window" })
+
+map("n", "<leader>bd", function()
+	require("core.utils").delete_hidden_buffers()
+end, { desc = "Delete hidden buffers" })
 ----------------------------------------------------------------------
 -- Tmux-aware window navigation
 ----------------------------------------------------------------------
