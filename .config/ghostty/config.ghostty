@@ -1,0 +1,17 @@
+theme = gruvbox-material-soft-dark
+
+adjust-box-thickness = -50%
+adjust-underline-thickness = -50%
+bell-features = no-system
+cursor-style = block
+cursor-style-blink = true
+desktop-notifications = true
+font-family = "xos4 Terminus"
+font-size = 21
+font-synthetic-style = false
+keybind = alt+left=unbind
+keybind = alt+right=unbind
+macos-option-as-alt = left
+shell-integration-features = ssh-env,ssh-terminfo
+window-padding-x = 8
+window-padding-y = 8
