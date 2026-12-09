@@ -1,18 +1,24 @@
 theme = gruvbox-material-soft-dark
 
-adjust-box-thickness = -50%
-adjust-underline-thickness = -50%
-adjust-icon-height = -40%
-bell-features = no-system
+font-family = "IBM Plex Mono"
+font-size = 15
+font-thicken = true
+font-synthetic-style = false
+adjust-cell-height = 10%
+
+# adjust-box-thickness = -50%
+# adjust-underline-thickness = -50%
+# adjust-icon-height = -40%
+
 cursor-style = block
 cursor-style-blink = true
+
+window-padding-x = 16
+window-padding-y = 10
+
+bell-features = no-system
 desktop-notifications = true
-font-family = "xos4 Terminus"
-font-size = 26
-font-synthetic-style = false
+shell-integration-features = ssh-env,ssh-terminfo
+
 keybind = alt+left=unbind
 keybind = alt+right=unbind
-macos-option-as-alt = left
-shell-integration-features = ssh-env,ssh-terminfo
-window-padding-x = 8
-window-padding-y = 8

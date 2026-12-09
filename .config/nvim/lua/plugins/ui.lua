@@ -51,6 +51,7 @@ function M.setup_core()
 	})
 	require("mini.align").setup({})
 	require("mini.icons").setup({})
+	require("mini.icons").mock_nvim_web_devicons()
 	require("mini.git").setup({})
 	require("mini.diff").setup({})
 	require("mini.statusline").setup({
