@@ -8,7 +8,7 @@ cursor-style = block
 cursor-style-blink = true
 desktop-notifications = true
 font-family = "xos4 Terminus"
-font-size = 21
+font-size = 26
 font-synthetic-style = false
 keybind = alt+left=unbind
 keybind = alt+right=unbind
