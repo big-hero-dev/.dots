@@ -16,7 +16,6 @@
 
 * `nodejs`, `npm`
 * `rustup default nightly`
-* `plymouth`
 
 ```fish
 fisher install jorgebucaran/nvm.fish
@@ -35,6 +34,8 @@ fisher install rstacruz/fish-npm-global
 ### Boot Experience
 
 ```bash
+
+plymouth
 sudo plymouth-set-default-theme -R [theme-name]
 
 ```
@@ -42,21 +43,7 @@ sudo plymouth-set-default-theme -R [theme-name]
 ### Font
 
 * Noto Sans Mono CJK / Icons
-* JetBrains Mono
-* Terminus Vietnamese
-<details>
-<summary>Click to expland</summary>
-
-```bash
-sudo pacman -S --needed fontconfig
-
-mkdir -p ~/.config/fontconfig/conf.d
-ln -sf /usr/share/fontconfig/conf.avail/70-force-bitmaps-formal.conf ~/.config/fontconfig/conf.d/
-
-fc-cache -fv
-```
-
-</details>
+* IBM Plex Mono
 
 ### Devtool
 
@@ -80,20 +67,12 @@ fc-cache -fv
 * fcitx5-unikey
 * fcitx5-chinese-addons
 
-### App
-
-* Responsively App
-* WebCatalog Desktop
-
----
-
 # KDE PLASMA STACK
 
 ### Core & Desktop
 
 * `plasma-desktop`
 * `kwin` (Wayland)
-* `plasma-browser-integration`
 * `sddm` (Display Manager)
 
 ### Screen & Screenshot
