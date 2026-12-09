@@ -102,7 +102,7 @@ pack.add({
 	{ src = gh("nvim-mini/mini.nvim") },
 })
 
-local ui = require("plugins.ui")
+local ui = require("felix.plugins.ui")
 ui.setup_core()
 
 -- mini.* modules that don't need to exist before the first screen: run on the next tick
@@ -116,7 +116,7 @@ end)
 on_event({ "UIEnter" }, {
 	gh("rachartier/tiny-cmdline.nvim"),
 }, function()
-	require("plugins.ui").cmdline()
+	require("felix.plugins.ui").cmdline()
 end)
 
 ----------------------------------------------------------------------
@@ -129,7 +129,7 @@ on_event({ "BufReadPre", "BufNewFile" }, {
 	gh("nvim-treesitter/nvim-treesitter-context"),
 	gh("b0o/incline.nvim"),
 }, function()
-	require("plugins.treesitter")
+	require("felix.plugins.treesitter")
 	pcall(function()
 		require("incline").setup()
 	end)
@@ -152,10 +152,10 @@ on_event({ "BufReadPre", "BufNewFile" }, {
 	gh("chrisgrieser/nvim-lsp-endhints"),
 	gh("folke/trouble.nvim"),
 }, function()
-	require("plugins.completion")
-	require("plugins.lsp")
-	require("plugins.conform")
-	require("plugins.trouble")
+	require("felix.plugins.completion")
+	require("felix.plugins.lsp")
+	require("felix.plugins.conform")
+	require("felix.plugins.trouble")
 end)
 
 ----------------------------------------------------------------------
@@ -194,7 +194,7 @@ on_keys({
 	gh("nvim-lua/plenary.nvim"),
 	{ src = gh("ThePrimeagen/harpoon"), version = "harpoon2" },
 }, function()
-	require("plugins.harpoon_setup")
+	require("felix.plugins.harpoon_setup")
 end)
 
 ----------------------------------------------------------------------
@@ -316,5 +316,5 @@ on_cmd({ "LivePreview" }, { gh("brianhuster/live-preview.nvim") })
 -- 8. Custom haunts (lazy)
 ----------------------------------------------------------------------
 on_event({ "BufReadPost" }, {}, function()
-	require("plugins.haunts")
+	require("felix.plugins.haunts")
 end)
