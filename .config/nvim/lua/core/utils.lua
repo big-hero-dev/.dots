@@ -119,14 +119,14 @@ end
 
 function M.delete_hidden_buffers()
 	local visible_bufs = {}
-	for _, win in ipairs(vim.api.nvim_list_bufs()) do
-		visible_bufs[vim.api.nvim_win_get_buf[win]] = true
+	for _, win in ipairs(vim.api.nvim_list_wins()) do
+		visible_bufs[vim.api.nvim_win_get_buf(win)] = true
 	end
 
 	local deleted = 0
 	local skipped = 0
 	for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-		if vim.bo[buf].bufhidden and not visible_bufs[buf] then
+		if vim.bo[buf].buflisted and not visible_bufs[buf] then
 			if vim.bo[buf].modified then
 				skipped = skipped + 1
 			else
@@ -138,10 +138,22 @@ function M.delete_hidden_buffers()
 
 	local msg = "Deleted " .. deleted .. " hidden buffer" .. (deleted == 1 and "" or "s")
 	if skipped > 0 then
-		msg = msg .. " (" .. skipped .. " skipped, unsaved changes"
+		msg = msg .. " (" .. skipped .. " skipped, unsaved changes )"
 	end
 
 	vim.notify(msg, vim.log.levels.INFO)
+end
+
+function M.yank_relative_path_with_line()
+	local path = vim.fn.expand("%:.") .. "#L" .. vim.fn.line(".")
+	vim.fn.setreg("+", path)
+	vim.notify("Yanked: " .. path, vim.log.levels.INFO)
+end
+
+function M.yank_absolute_path_with_line()
+	local path = vim.fn.expand("%:p" .. "#L" .. vim.fn.line("."))
+	vim.fn.setreg("+", path)
+	vim.notify("Yanked: " .. path, vim.log.levels.INFO)
 end
 
 return M

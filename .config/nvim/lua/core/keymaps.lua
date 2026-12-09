@@ -101,6 +101,14 @@ end, { desc = "Open package.json in floating window" })
 map("n", "<leader>bd", function()
 	require("core.utils").delete_hidden_buffers()
 end, { desc = "Delete hidden buffers" })
+
+map("n", "<leader>yf", function()
+	require("core.utils").yank_relative_path_with_line()
+end, { desc = "Yank relative path with line number" })
+
+map("n", "<leader>yp", function()
+	require("core.utils").yank_absolute_path_with_line()
+end, { desc = "Yank absolute path with line number" })
 ----------------------------------------------------------------------
 -- Tmux-aware window navigation
 ----------------------------------------------------------------------
