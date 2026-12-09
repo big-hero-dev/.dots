@@ -27,8 +27,8 @@ set -gx MOZ_ENABLE_WAYLAND 1
 set -gx SASS_PATH node_modules
 
 # Fcitx5
-set -gx GTK_IM_MODULE fcitx
-set -gx QT_IM_MODULE fcitx
+# set -gx GTK_IM_MODULE fcitx
+# set -gx QT_IM_MODULE fcitx
 set -gx XMODIFIERS "@im=fcitx"
 
 
@@ -64,9 +64,9 @@ function wl-copy
     command wl-copy --type text/plain $argv
 end
 
-# Cursor shape: underline in Fish
+# Cursor shape: steady block in Fish
 function fish_cursor_shape --on-event fish_prompt
-    printf '\e[3 q'
+    printf '\e[2 q'
 end
 
 

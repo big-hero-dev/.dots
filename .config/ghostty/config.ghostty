@@ -11,7 +11,7 @@ adjust-cell-height = 10%
 # adjust-icon-height = -40%
 
 cursor-style = block
-cursor-style-blink = true
+cursor-style-blink = false
 
 window-padding-x = 16
 window-padding-y = 10

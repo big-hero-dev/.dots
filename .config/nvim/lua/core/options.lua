@@ -20,7 +20,7 @@ vim.g.clipboard = {
 
 -- Global
 g.editorconfig = false
-g.border = "rounded"
+g.border = "single"
 g.toggle_colemark = true
 
 -- UI

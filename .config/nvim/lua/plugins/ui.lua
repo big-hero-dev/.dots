@@ -16,6 +16,8 @@ function M.setup_core()
 	vim.g.gruvbox_material_cursor = "auto"
 	vim.g.gruvbox_material_show_eob = 1
 	vim.cmd.colorscheme("gruvbox-material")
+	vim.api.nvim_set_hl(0, "NormalFloat", { bg = "none" })
+	vim.api.nvim_set_hl(0, "FloatBorder", { bg = "none" })
 
 	-- LSP cache for statusline
 	local lsp_cache = {}
@@ -198,6 +200,9 @@ function M.cmdline()
 		on_reposition = require("tiny-cmdline").adapters.blink,
 		native_types = {},
 		border = vim.g.border,
+		position = {
+			y = "20%",
+		},
 	})
 end
 
