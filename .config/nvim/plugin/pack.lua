@@ -1,12 +1,34 @@
 local pack = vim.pack
 
+local function gh(x)
+	return "https://github.com/" .. x
+end
+
+vim.api.nvim_create_autocmd("PackChanged", {
+	group = vim.api.nvim_create_augroup("pack_hooks", { clear = true }),
+	callback = function(ev)
+		local name = ev.data.spec.name
+		local kind = ev.data.kind
+
+		if name == "nvim-treesitter" and kind == "update" then
+			if not ev.data.active then
+				vim.cmd.packadd("nvim-treesitter")
+			end
+			vim.schedule(function()
+				vim.cmd("TSUpdate")
+			end)
+		end
+	end,
+})
+
 ----------------------------------------------------------------------
 -- Helper: lazy load on event
 ----------------------------------------------------------------------
+local lazy_group = vim.api.nvim_create_augroup("lazy_load", { clear = true })
+
 local function on_event(events, plugins, setup)
-	local name = type(events) == "table" and table.concat(events, "_") or tostring(events)
 	vim.api.nvim_create_autocmd(events, {
-		group = vim.api.nvim_create_augroup("lazy_" .. name, { clear = true }),
+		group = lazy_group,
 		once = true,
 		callback = function()
 			if plugins and #plugins > 0 then
@@ -55,11 +77,29 @@ local function on_keys(keys, plugins, setup)
 end
 
 ----------------------------------------------------------------------
+-- Helper: lazy load on user command (stub -> load plugin -> run command)
+----------------------------------------------------------------------
+local function on_cmd(cmds, plugins, setup)
+	for _, cmd in ipairs(cmds) do
+		vim.api.nvim_create_user_command(cmd, function(args)
+			for _, c in ipairs(cmds) do
+				pcall(vim.api.nvim_del_user_command, c)
+			end
+			pack.add(plugins)
+			if setup then
+				setup()
+			end
+			vim.cmd({ cmd = cmd, args = args.fargs, bang = args.bang })
+		end, { nargs = "*", bang = true })
+	end
+end
+
+----------------------------------------------------------------------
 -- 1. EAGER
 ----------------------------------------------------------------------
 pack.add({
-	"https://github.com/sainnhe/gruvbox-material",
-	"https://github.com/nvim-mini/mini.nvim",
+	{ src = gh("sainnhe/gruvbox-material") },
+	{ src = gh("nvim-mini/mini.nvim") },
 })
 
 local ui = require("plugins.ui")
@@ -74,41 +114,43 @@ end)
 -- 2. UIEnter
 ----------------------------------------------------------------------
 on_event({ "UIEnter" }, {
-	"https://github.com/rachartier/tiny-cmdline.nvim",
+	gh("rachartier/tiny-cmdline.nvim"),
 }, function()
 	require("plugins.ui").cmdline()
 end)
 
 ----------------------------------------------------------------------
--- 3. BufReadPre
+-- 3. BufReadPre: treesitter & co
 ----------------------------------------------------------------------
 on_event({ "BufReadPre", "BufNewFile" }, {
-	{ src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
+	{ src = gh("nvim-treesitter/nvim-treesitter"), version = "main" },
 	"https://gitlab.com/HiPhish/rainbow-delimiters.nvim",
-	"https://github.com/windwp/nvim-ts-autotag",
-	"https://github.com/nvim-treesitter/nvim-treesitter-context",
-	"https://github.com/lewis6991/gitsigns.nvim",
+	gh("windwp/nvim-ts-autotag"),
+	gh("nvim-treesitter/nvim-treesitter-context"),
+	gh("b0o/incline.nvim"),
 }, function()
 	require("plugins.treesitter")
-	require("plugins.gitsigns")
-	require("mini.ai")
+	pcall(function()
+		require("incline").setup()
+	end)
 end)
 
 ----------------------------------------------------------------------
 -- 4. LSP + Formatting + Diagnostics + blink.cmp
 ----------------------------------------------------------------------
 on_event({ "BufReadPre", "BufNewFile" }, {
-	{ src = "https://github.com/saghen/blink.cmp", version = vim.version.range("1.*") },
-	"https://github.com/rafamadriz/friendly-snippets",
-	{ src = "https://github.com/L3MON4D3/LuaSnip", version = vim.version.range("2.x") },
+	-- Dùng tag 1.* => blink tự tải binary Rust dựng sẵn, không cần cargo
+	{ src = gh("saghen/blink.cmp"), version = vim.version.range("1.*") },
+	gh("rafamadriz/friendly-snippets"),
+	{ src = gh("L3MON4D3/LuaSnip"), version = vim.version.range("2.x") },
 
-	-- LSP stack
-	"https://github.com/neovim/nvim-lspconfig",
-	"https://github.com/williamboman/mason.nvim",
-	"https://github.com/williamboman/mason-lspconfig.nvim",
-	"https://github.com/stevearc/conform.nvim",
-	"https://github.com/chrisgrieser/nvim-lsp-endhints",
-	"https://github.com/folke/trouble.nvim",
+	-- LSP stack (williamboman/* đã chuyển sang mason-org/*)
+	gh("neovim/nvim-lspconfig"),
+	gh("mason-org/mason.nvim"),
+	gh("mason-org/mason-lspconfig.nvim"),
+	gh("stevearc/conform.nvim"),
+	gh("chrisgrieser/nvim-lsp-endhints"),
+	gh("folke/trouble.nvim"),
 }, function()
 	require("plugins.completion")
 	require("plugins.lsp")
@@ -149,8 +191,8 @@ on_keys({
 		{ desc = "Harpoon prev" },
 	},
 }, {
-	"https://github.com/nvim-lua/plenary.nvim",
-	{ src = "https://github.com/ThePrimeagen/harpoon", version = "harpoon2" },
+	gh("nvim-lua/plenary.nvim"),
+	{ src = gh("ThePrimeagen/harpoon"), version = "harpoon2" },
 }, function()
 	require("plugins.harpoon_setup")
 end)
@@ -164,7 +206,9 @@ on_keys({
 	{
 		"<leader>e",
 		function()
-			require("mini.files").open()
+			local name = vim.api.nvim_buf_get_name(0)
+			local path = vim.uv.fs_stat(name) and name or vim.uv.cwd()
+			require("mini.files").open(path)
 		end,
 		{ desc = "Explorer" },
 	},
@@ -184,7 +228,7 @@ on_keys({
 		{ desc = "Toggle Terminal" },
 	},
 }, {
-	"https://github.com/akinsho/toggleterm.nvim",
+	gh("akinsho/toggleterm.nvim"),
 }, function()
 	require("toggleterm").setup({
 		shade_terminals = false,
@@ -201,7 +245,7 @@ on_keys({
 		{ desc = "Zen Mode" },
 	},
 }, {
-	"https://github.com/folke/zen-mode.nvim",
+	gh("folke/zen-mode.nvim"),
 })
 
 -- Undotree
@@ -257,13 +301,16 @@ vim.keymap.set("n", "<leader>pc", function()
 end, { desc = "Pack clean" })
 
 ----------------------------------------------------------------------
--- 7. Misc (always available but very lightweight)
+-- 7. Misc
 ----------------------------------------------------------------------
+-- suda cần autocmd (suda://) nên giữ eager, rất nhẹ
 pack.add({
-	"https://github.com/lambdalisue/suda.vim",
-	"https://github.com/dstein64/vim-startuptime",
-	"https://github.com/brianhuster/live-preview.nvim",
+	gh("lambdalisue/suda.vim"),
 })
+
+-- Chỉ dùng khi gõ lệnh => lazy theo command
+on_cmd({ "StartupTime" }, { gh("dstein64/vim-startuptime") })
+on_cmd({ "LivePreview" }, { gh("brianhuster/live-preview.nvim") })
 
 ----------------------------------------------------------------------
 -- 8. Custom haunts (lazy)
@@ -271,50 +318,3 @@ pack.add({
 on_event({ "BufReadPost" }, {}, function()
 	require("plugins.haunts")
 end)
-
-----------------------------------------------------------------------
--- 9. PackChanged hooks (build blink, update treesitter)
-----------------------------------------------------------------------
-local cargo_bin = vim.fn.expand("~/.cargo/bin")
-if not vim.env.PATH:find(cargo_bin, 1, true) then
-	vim.env.PATH = cargo_bin .. ":" .. vim.env.PATH
-end
-
-vim.api.nvim_create_autocmd("PackChanged", {
-	group = vim.api.nvim_create_augroup("pack_hooks", { clear = true }),
-	callback = function(ev)
-		local name = ev.data.spec.name
-		local kind = ev.data.kind
-
-		if name == "blink.cmp" and (kind == "install" or kind == "update") then
-			if vim.fn.executable("cargo") ~= 1 then
-				vim.schedule(function()
-					vim.notify("blink.cmp: cargo not found! Install Rust at https://rustup.rs", vim.log.levels.ERROR)
-				end)
-				return
-			end
-
-			local path = ev.data.spec.path
-			vim.notify("Building blink.cmp...", vim.log.levels.INFO)
-
-			vim.system({ "cargo", "build", "--release" }, { cwd = path }, function(obj)
-				vim.schedule(function()
-					if obj.code == 0 then
-						vim.notify("Build blink.cmp successfully!", vim.log.levels.INFO)
-					else
-						vim.notify("Build blink.cmp failed:\n" .. (obj.stderr or "unknown error"), vim.log.levels.ERROR)
-					end
-				end)
-			end)
-		end
-
-		if name == "nvim-treesitter" and kind == "update" then
-			if not ev.data.active then
-				vim.cmd.packadd("nvim-treesitter")
-			end
-			vim.schedule(function()
-				vim.cmd("TSUpdate")
-			end)
-		end
-	end,
-})

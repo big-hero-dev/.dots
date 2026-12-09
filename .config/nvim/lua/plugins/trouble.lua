@@ -16,7 +16,6 @@ map("n", "<leader>tt", "<cmd>Trouble lsp_type_definitions toggle<cr>", { desc = 
 map("n", "<leader>ts", "<cmd>Trouble symbols toggle focus=false<cr>", { desc = "Symbols" })
 map("n", "<leader>tL", "<cmd>Trouble loclist toggle<cr>", { desc = "Location list" })
 map("n", "<leader>tQ", "<cmd>Trouble qflist toggle<cr>", { desc = "Quickfix list" })
-map("n", "<leader>ta", vim.lsp.buf.code_action, { desc = "Code Action" })
 
 map("n", "[q", function()
 	if require("trouble").is_open() then
@@ -34,10 +33,5 @@ map("n", "]q", function()
 	end
 end, { desc = "Next trouble/qf" })
 
-map("n", "[d", function()
-	vim.diagnostic.jump({ count = -1 })
-end, { desc = "Prev diagnostic" })
-
-map("n", "]d", function()
-	vim.diagnostic.jump({ count = 1 })
-end, { desc = "Next diagnostic" })
+-- [d / ]d và <leader>ta (code action) đã có sẵn: [d ]d là mặc định của Neovim 0.11+,
+-- <leader>ta được gắn theo từng buffer trong plugins/lsp.lua (LspAttach)

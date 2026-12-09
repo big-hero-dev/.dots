@@ -62,10 +62,10 @@ end
 
 local function haunt_hl(group)
 	return ({
-		bug = "DiagnosticError",
-		fix = "DiagnosticWarn",
-		idea = "DiagnosticHint",
-		refa = "DiagnosticInfo",
+		error = "DiagnosticError",
+		warn = "DiagnosticWarn",
+		hint = "DiagnosticHint",
+		info = "DiagnosticInfo",
 		note = state.config.virt_text_hl,
 	})[group] or state.config.virt_text_hl
 end
@@ -85,7 +85,12 @@ end
 
 local function save_file(path, data)
 	ensure_dir(state.config.data_dir)
-	fn.writefile(vim.split(vim.json.encode(data), "\n"), data_file(path))
+	-- Không lưu trường runtime (_mark = id extmark)
+	local clean = {}
+	for _, h in ipairs(data) do
+		clean[#clean + 1] = { lnum = h.lnum, text = h.text, group = h.group, order = h.order }
+	end
+	fn.writefile(vim.split(vim.json.encode(clean), "\n"), data_file(path))
 end
 
 -- ==============================================================
@@ -96,7 +101,26 @@ local function clear_buf(buf)
 	api.nvim_buf_clear_namespace(buf, ns_buf, 0, -1)
 end
 
+local function sync_lnums(buf)
+	local items = state.haunts[buf_path(buf)]
+	if not items then
+		return false
+	end
+	local changed = false
+	for _, h in ipairs(items) do
+		if h._mark then
+			local pos = api.nvim_buf_get_extmark_by_id(buf, ns_buf, h._mark, {})
+			if pos[1] and pos[1] + 1 ~= h.lnum then
+				h.lnum = pos[1] + 1
+				changed = true
+			end
+		end
+	end
+	return changed
+end
+
 local function render(buf)
+	sync_lnums(buf)
 	clear_buf(buf)
 
 	local path = buf_path(buf)
@@ -110,7 +134,7 @@ local function render(buf)
 		if lnum >= 0 and lnum < api.nvim_buf_line_count(buf) then
 			local hl = haunt_hl(h.group)
 
-			api.nvim_buf_set_extmark(buf, ns_buf, lnum, 0, {
+			h._mark = api.nvim_buf_set_extmark(buf, ns_buf, lnum, 0, {
 				sign_text = state.config.sign,
 				sign_hl_group = hl,
 				virt_text = {
@@ -197,7 +221,7 @@ function M.clear_buffer()
 end
 
 function M.clear_project()
-	local choice = fn.confirm("Delete ALL haunts in this project?\n\nThis cannot be undone.", "&Yes\n&No", 2)
+	local choice = fn.confirm("Delete ALL haunts of ALL files / projects?\n\nThis cannot be undone.", "&Yes\n&No", 2)
 	if choice ~= 1 then
 		return
 	end
@@ -229,7 +253,6 @@ end
 -- ==============================================================
 
 function M.open_panel()
-	state.prev_win = vim.api.nvim_get_current_win()
 	local buf = api.nvim_create_buf(false, true)
 	local origin_win = vim.api.nvim_get_current_win()
 
@@ -319,7 +342,14 @@ function M._render_panel(buf)
 	table.insert(lines, " Haunts")
 	table.insert(lines, string.rep("─", 50))
 
-	for path, hs in pairs(state.haunts) do
+	local paths = vim.tbl_keys(state.haunts)
+	table.sort(paths)
+
+	for _, path in ipairs(paths) do
+		local hs = state.haunts[path]
+		if #hs == 0 then
+			goto continue
+		end
 		local fname = fn.fnamemodify(path, ":t")
 		table.insert(lines, "")
 		table.insert(lines, " " .. fname)
@@ -332,9 +362,12 @@ function M._render_panel(buf)
 				path = path,
 				lnum = h.lnum,
 				group = h.group,
+				text = h.text,
+				order = h.order,
 				line = #lines,
 			})
 		end
+		::continue::
 	end
 
 	vim.bo[buf].modifiable = true
@@ -452,6 +485,21 @@ function M.setup(opts)
 		end,
 	})
 
+	api.nvim_create_autocmd("BufWritePost", {
+		desc = "mini-haunt: persist moved line numbers",
+		callback = function(args)
+			if sync_lnums(args.buf) then
+				save_file(buf_path(args.buf), state.haunts[buf_path(args.buf)])
+			end
+		end,
+	})
+
+	for _, b in ipairs(api.nvim_list_bufs()) do
+		if api.nvim_buf_is_loaded(b) and vim.bo[b].buftype == "" then
+			load_buffer(b)
+		end
+	end
+
 	vim.keymap.set("n", "<leader>na", M.add, {
 		desc = "Add annotation",
 	})
@@ -470,3 +518,5 @@ function M.setup(opts)
 end
 
 M.setup()
+
+return M

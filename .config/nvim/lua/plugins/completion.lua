@@ -4,39 +4,44 @@ require("blink.cmp").setup({
 		["<C-Space>"] = { "show", "show_documentation", "hide_documentation" },
 		["<CR>"] = { "accept", "fallback" },
 		["<C-e>"] = { "hide", "fallback" },
-		["<Tab>"] = {
-			function(cmp)
-				if cmp.is_visible() then
-					return cmp.select_next()
-				end
-				return false
-			end,
-			"fallback",
-		},
-		["<S-Tab>"] = {
-			function(cmp)
-				if cmp.is_visible() then
-					return cmp.select_prev()
-				end
-				return false
-			end,
-			"fallback",
-		},
+		-- Tab: chọn mục kế tiếp nếu menu đang mở, nếu đang trong snippet thì nhảy tới placeholder kế
+		["<Tab>"] = { "select_next", "snippet_forward", "fallback" },
+		["<S-Tab>"] = { "select_prev", "snippet_backward", "fallback" },
 	},
-	fuzzy = { implementation = "lua" },
+	-- Dùng binary Rust nếu có, tự động lùi về Lua nếu không tải được
+	fuzzy = { implementation = "prefer_rust" },
 	completion = {
 		menu = { auto_show = true },
 		list = { selection = { preselect = false, auto_insert = true } },
+		documentation = { auto_show = true, auto_show_delay_ms = 300 },
 	},
+	signature = { enabled = true },
 	sources = {
 		default = { "lsp", "snippets", "buffer", "path" },
 	},
 	cmdline = {
 		sources = { "buffer", "cmdline" },
 	},
-	snippets = {
-		expand = function(snippet)
-			require("luasnip").lsp_expand(snippet)
-		end,
-	},
+	snippets = { preset = "luasnip" },
+})
+
+----------------------------------------------------------------------
+-- LuaSnip
+----------------------------------------------------------------------
+local ls = require("luasnip")
+ls.setup({
+	history = true,
+	updateevents = "TextChanged,TextChangedI",
+	enable_autosnippets = false,
+})
+require("luasnip.loaders.from_vscode").lazy_load()
+require("luasnip.loaders.from_lua").lazy_load()
+
+vim.api.nvim_create_autocmd("CursorHold", {
+	group = vim.api.nvim_create_augroup("luasnip_cleanup", { clear = true }),
+	callback = function()
+		if ls.in_snippet() and not ls.jumpable(1) then
+			pcall(ls.unlink_current)
+		end
+	end,
 })

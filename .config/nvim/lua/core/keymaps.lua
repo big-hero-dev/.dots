@@ -55,21 +55,11 @@ map("n", "<C-a>", "gg<S-v>G", { desc = "Select all" })
 map("n", "dw", 'vb"_d', { desc = "Delete a word backwards" })
 
 ----------------------------------------------------------------------
--- Move lines (Colemak-aware)
-----------------------------------------------------------------------
-map("n", "<A-n>", "<cmd>m .+1<CR>==", opts)
-map("n", "<A-e>", "<cmd>m .-2<CR>==", opts)
-map("v", "<A-n>", ":m '>+1<CR>gv=gv", opts)
-map("v", "<A-e>", ":m '<-2<CR>gv=gv", opts)
-map("i", "<A-n>", "<Esc>:m .+1<CR>==gi", opts)
-map("i", "<A-e>", "<Esc>:m .-2<CR>==gi", opts)
-
-----------------------------------------------------------------------
 -- Search / Replace
 ----------------------------------------------------------------------
 map("n", "<ESC>", "<cmd>noh<CR>", opts)
-map("n", "m", "nzzzv")
-map("n", "M", "Nzzzv")
+map("n", "m", "nzzzv", opts)
+map("n", "M", "Nzzzv", opts)
 map("n", "<leader>R", [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]], { desc = "Replace word" })
 
 ----------------------------------------------------------------------
@@ -80,8 +70,8 @@ map("c", "<C-e>", "<C-p>")
 ----------------------------------------------------------------------
 -- Buffers
 ----------------------------------------------------------------------
-map("n", "<Tab>", ":bn<CR>")
-map("n", "<S-Tab>", ":bp<CR>")
+map("n", "<Tab>", "<cmd>bnext<CR>", { desc = "Next buffer" })
+map("n", "<S-Tab>", "<cmd>bprevious<CR>", { desc = "Prev buffer" })
 
 ----------------------------------------------------------------------
 -- Misc
@@ -109,14 +99,25 @@ end, { desc = "Yank relative path with line number" })
 map("n", "<leader>yp", function()
 	require("core.utils").yank_absolute_path_with_line()
 end, { desc = "Yank absolute path with line number" })
+map("x", "<leader>yc", function()
+	-- Phải đọc vùng chọn khi còn đang ở Visual mode ('< và '> chưa được cập nhật)
+	local first, last = vim.fn.line("v"), vim.fn.line(".")
+	if first > last then
+		first, last = last, first
+	end
+	vim.cmd("normal! \27")
+	require("core.utils").copy_as_codeblock(first, last)
+end, { desc = "Copy selection as markdown codeblock" })
+
 ----------------------------------------------------------------------
 -- Tmux-aware window navigation
 ----------------------------------------------------------------------
 local function move(direction, tmux_flag)
 	local current = vim.api.nvim_get_current_win()
 	vim.cmd("wincmd " .. direction)
-	if vim.api.nvim_get_current_win() == current then
-		vim.fn.system("tmux select-pane -" .. tmux_flag)
+	-- Chỉ gọi tmux khi thật sự đang chạy trong tmux (và không chặn UI)
+	if vim.api.nvim_get_current_win() == current and vim.env.TMUX then
+		vim.system({ "tmux", "select-pane", "-" .. tmux_flag })
 	end
 end
 

@@ -1,73 +1,57 @@
 local M = {}
 
 -- Root detection markers
-local root_patterns = { ".git", "lua", "package.json", "Makefile", "Cargo.toml", "go.mod", "pyproject.toml" }
+local root_patterns = { ".git", "package.json", "Makefile", "Cargo.toml", "go.mod", "pyproject.toml" }
 
 local function get_cwd()
 	return vim.uv.cwd() or vim.fn.getcwd()
 end
 
-local function nomalize(path)
+local function normalize(path)
 	if path:sub(1, 1) == "~" then
 		path = vim.fn.expand(path)
 	end
 
 	path = vim.uv.fs_realpath(path) or path
 
-	return path:gsub("/$", "")
+	-- Bọc ngoặc để chỉ trả về 1 giá trị (gsub trả về cả số lần thay)
+	return (path:gsub("/$", ""))
 end
 
 local function get_root()
-	local path = vim.api.nvim_buf_get_name(0)
-	if path == "" then
-		path = get_cwd()
-	end
-
-	path = vim.fs.dirname(path)
-	local root = vim.fs.find(root_patterns, { path = path, upward = true })[1]
-
-	if root then
-		return nomalize(vim.fs.dirname(root))
-	end
-
-	return nomalize(get_cwd())
+	local root = vim.fs.root(0, root_patterns)
+	return normalize(root or get_cwd())
 end
 
-function M.copy_as_codeblock()
-	local start_line = vim.fn.line("'<'")
-	local end_line = vim.fn.line("'>")
-
+--- Copy dòng [start_line, end_line] thành markdown codeblock kèm filename/line.
+--- Gọi từ keymap Visual (xem <leader>yc trong keymaps.lua).
+function M.copy_as_codeblock(start_line, end_line)
 	local lines = vim.api.nvim_buf_get_lines(0, start_line - 1, end_line, false)
 
 	local filepath = vim.api.nvim_buf_get_name(0)
-
 	if filepath == "" then
 		vim.notify("Buffer has no file name", vim.log.levels.WARN)
 		return
 	end
 
 	local root = get_root()
-	local relative = filepath:sub(#root + 2)
+	-- File nằm ngoài root dự án thì dùng đường dẫn dạng ~/...
+	local relative = vim.startswith(filepath, root .. "/") and filepath:sub(#root + 2)
+		or vim.fn.fnamemodify(filepath, ":~")
 	local ft_to_lang = {
 		typescriptreact = "tsx",
-		javarscriptreact = "jsx",
+		javascriptreact = "jsx",
 		typescript = "ts",
 		javascript = "js",
 	}
 	local lang = ft_to_lang[vim.bo.filetype] or vim.bo.filetype
-	local result = {}
 
-	table.insert(result, "```" .. lang .. ' filename="' .. relative .. '" line=' .. start_line)
-
-	for _, line in ipairs(lines) do
-		table.insert(result, line)
-	end
-
+	local result = { "```" .. lang .. ' filename="' .. relative .. '" line=' .. start_line }
+	vim.list_extend(result, lines)
 	table.insert(result, "```")
 
-	local text = table.concat(result, "\n")
-	vim.fn.setreg("+", text)
-	vim.notify("Coppied " .. #lines .. " line as codeblock", vim.log.levels.INFO)
+	vim.fn.setreg("+", table.concat(result, "\n"))
+	vim.notify("Copied " .. #lines .. " line(s) as codeblock", vim.log.levels.INFO)
 end
 
 local function file_exists(filepath)
@@ -76,7 +60,7 @@ local function file_exists(filepath)
 end
 
 function M.open_package_json()
-	local root = get_cwd()
+	local root = get_root()
 	local package_json = root .. "/package.json"
 
 	if not file_exists(package_json) then
@@ -87,9 +71,6 @@ function M.open_package_json()
 	local width = math.floor(vim.o.columns * 0.8)
 	local height = math.floor(vim.o.lines * 0.8)
 
-	local col = math.floor((vim.o.columns - width) / 2)
-	local row = math.floor((vim.o.lines - height) / 2)
-
 	local buf = vim.fn.bufadd(package_json)
 	vim.fn.bufload(buf)
 
@@ -97,8 +78,8 @@ function M.open_package_json()
 		relative = "editor",
 		width = width,
 		height = height,
-		col = col,
-		row = row,
+		col = math.floor((vim.o.columns - width) / 2),
+		row = math.floor((vim.o.lines - height) / 2),
 		style = "minimal",
 		border = "rounded",
 		title = " package.json ",
@@ -108,13 +89,13 @@ function M.open_package_json()
 	vim.wo[win].winblend = 0
 	vim.wo[win].cursorline = true
 
-	vim.keymap.set("n", "q", function()
-		vim.api.nvim_win_close(win, true)
-	end)
-
-	vim.keymap.set("n", "<Esc>", function()
-		vim.api.nvim_win_close(win, true)
-	end)
+	local close = function()
+		if vim.api.nvim_win_is_valid(win) then
+			vim.api.nvim_win_close(win, true)
+		end
+	end
+	vim.keymap.set("n", "q", close, { buffer = buf, silent = true })
+	vim.keymap.set("n", "<Esc>", close, { buffer = buf, silent = true })
 end
 
 function M.delete_hidden_buffers()
@@ -138,7 +119,7 @@ function M.delete_hidden_buffers()
 
 	local msg = "Deleted " .. deleted .. " hidden buffer" .. (deleted == 1 and "" or "s")
 	if skipped > 0 then
-		msg = msg .. " (" .. skipped .. " skipped, unsaved changes )"
+		msg = msg .. " (" .. skipped .. " skipped, unsaved changes)"
 	end
 
 	vim.notify(msg, vim.log.levels.INFO)
@@ -151,7 +132,7 @@ function M.yank_relative_path_with_line()
 end
 
 function M.yank_absolute_path_with_line()
-	local path = vim.fn.expand("%:p" .. "#L" .. vim.fn.line("."))
+	local path = vim.fn.expand("%:p") .. "#L" .. vim.fn.line(".")
 	vim.fn.setreg("+", path)
 	vim.notify("Yanked: " .. path, vim.log.levels.INFO)
 end

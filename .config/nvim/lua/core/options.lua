@@ -1,3 +1,4 @@
+---@diagnostic disable: param-type-mismatch
 local g = vim.g
 
 -- Disable unused providers (giảm startup)
@@ -5,22 +6,30 @@ g.loaded_perl_provider = 0
 g.loaded_ruby_provider = 0
 g.loaded_node_provider = 0
 g.loaded_python3_provider = 0
-vim.g.clipboard = {
-	name = "wl-clipboard",
-	copy = {
-		["+"] = { "wl-copy", "--type", "text/plain" },
-		["*"] = { "wl-copy", "--primary", "--type", "text/plain" },
-	},
-	paste = {
-		["+"] = { "wl-paste", "--no-newline" },
-		["*"] = { "wl-paste", "--no-newline", "--primary" },
-	},
-	cache_enabled = 1,
-}
+
+if vim.env.WAYLAND_DISPLAY and vim.fn.executable("wl-copy") == 1 then
+	g.clipboard = {
+		name = "wl-clipboard",
+		copy = {
+			["+"] = { "wl-copy", "--type", "text/plain" },
+			["*"] = { "wl-copy", "--primary", "--type", "text/plain" },
+		},
+		paste = {
+			["+"] = { "wl-paste", "--no-newline" },
+			["*"] = { "wl-paste", "--no-newline", "--primary" },
+		},
+		cache_enabled = 1,
+	}
+end
+
+vim.schedule(function()
+	vim.opt.clipboard = "unnamedplus"
+end)
 
 -- Global
 g.editorconfig = false
-g.border = "single"
+g.border = "rounded"
+vim.o.winborder = g.border
 g.toggle_colemark = true
 
 -- UI
@@ -49,6 +58,7 @@ vim.opt.foldcolumn = "1"
 vim.opt.foldlevel = 99
 vim.opt.foldlevelstart = 99
 vim.opt.foldenable = true
+vim.opt.foldtext = ""
 vim.opt.conceallevel = 2
 
 -- Behavior
@@ -88,8 +98,8 @@ vim.opt.swapfile = false
 vim.opt.backup = false
 vim.opt.undofile = true
 vim.opt.undodir = vim.fn.stdpath("data") .. "/undodir"
-vim.opt.fileencoding = "utf-8"
-vim.opt.fileencodings = "utf-8"
+vim.fn.mkdir(vim.opt.undodir:get()[1], "p")
+vim.opt.viewoptions = { "cursor", "folds" }
 
 -- Cursor
 vim.opt.guicursor = {

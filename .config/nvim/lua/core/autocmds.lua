@@ -28,8 +28,7 @@ autocmd("FileType", {
 autocmd("TextYankPost", {
 	group = augroup("highlight_yank", { clear = true }),
 	callback = function()
-		local hl_op = vim.hl.hl_op
-		hl_op({ higroup = "IncSearch", timeout = 200 })
+		vim.hl.hl_op({ higroup = "IncSearch", timeout = 200 })
 	end,
 })
 
@@ -51,7 +50,8 @@ autocmd("FileType", {
 		"lir",
 		"DressingSelect",
 		"tsplayground",
-		"",
+		"checkhealth",
+		"startuptime",
 	},
 	callback = function()
 		vim.keymap.set("n", "q", "<cmd>close<CR>", {
@@ -76,43 +76,6 @@ autocmd("VimResized", {
 	group = augroup("resize_splits", { clear = true }),
 	callback = function()
 		vim.cmd("tabdo wincmd =")
-	end,
-})
-
-----------------------------------------------------------------------
--- Diagnostics → loclist / qflist (debounced)
-----------------------------------------------------------------------
-local diag_timer = nil
-autocmd("DiagnosticChanged", {
-	group = augroup("diag_lists", { clear = true }),
-	callback = function()
-		if diag_timer then
-			diag_timer:stop()
-		end
-		diag_timer = vim.defer_fn(function()
-			vim.diagnostic.setloclist({ open = false })
-			vim.diagnostic.setqflist({ open = false })
-		end, 200)
-	end,
-})
-
-----------------------------------------------------------------------
--- LuaSnip: unlink when not jumpable
-----------------------------------------------------------------------
-local luasnip = nil
-autocmd("CursorHold", {
-	group = augroup("luasnip_cleanup", { clear = true }),
-	callback = function()
-		if not luasnip then
-			local ok, ls = pcall(require, "luasnip")
-			if not ok then
-				return
-			end
-			luasnip = ls
-		end
-		if luasnip.in_snippet() and not luasnip.jumpable(1) then
-			pcall(luasnip.unlink_current)
-		end
 	end,
 })
 
@@ -184,10 +147,10 @@ autocmd("BufWinLeave", {
 	end,
 })
 
-autocmd("BufReadPost", {
+autocmd("BufWinEnter", {
 	group = augroup("auto_view", { clear = false }),
 	callback = function()
-		if vim.bo.buftype == "" then
+		if vim.bo.buftype == "" and not vim.b.large_file then
 			vim.cmd("silent! loadview")
 		end
 	end,
@@ -200,32 +163,5 @@ autocmd("VimLeave", {
 	group = augroup("cursor_shape", { clear = true }),
 	callback = function()
 		io.write("\27[3 q")
-	end,
-})
-
-----------------------------------------------------------------------
--- LuaSnip setup (lazy on first InsertEnter)
-----------------------------------------------------------------------
-autocmd("InsertEnter", {
-	group = augroup("luasnip_setup", { clear = true }),
-	once = true,
-	callback = function()
-		local ok, ls = pcall(require, "luasnip")
-		if not ok then
-			return
-		end
-		ls.setup({
-			history = true,
-			updateevents = "TextChanged,TextChangedI",
-			enable_autosnippets = false,
-		})
-		require("luasnip.loaders.from_vscode").lazy_load()
-		require("luasnip.loaders.from_lua").lazy_load()
-	end,
-})
-
-autocmd("VimEnter", {
-	callback = function()
-		vim.opt.clipboard = "unnamedplus"
 	end,
 })

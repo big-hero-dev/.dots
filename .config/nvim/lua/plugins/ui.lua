@@ -22,19 +22,29 @@ function M.setup_core()
 	-- LSP cache for statusline
 	local lsp_cache = {}
 
-	local function update_lsp_cache(bufnr)
-		local clients = vim.lsp.get_clients({ bufnr = bufnr })
+	local function update_lsp_cache(bufnr, exclude_id)
 		local names = {}
-		for _, client in ipairs(clients) do
-			names[#names + 1] = client.name
+		for _, client in ipairs(vim.lsp.get_clients({ bufnr = bufnr })) do
+			if client.id ~= exclude_id then
+				names[#names + 1] = client.name
+			end
 		end
 		lsp_cache[bufnr] = #names > 0 and ("󰭆 " .. table.concat(names, " ")) or ""
 	end
 
-	vim.api.nvim_create_autocmd({ "LspAttach", "LspDetach" }, {
+	vim.api.nvim_create_autocmd("LspAttach", {
 		group = vim.api.nvim_create_augroup("statusline_lsp", { clear = true }),
 		callback = function(args)
 			update_lsp_cache(args.buf)
+		end,
+	})
+
+	-- Khi LspDetach chạy, client vẫn còn trong danh sách => loại nó ra thủ công
+	vim.api.nvim_create_autocmd("LspDetach", {
+		group = vim.api.nvim_create_augroup("statusline_lsp_detach", { clear = true }),
+		callback = function(args)
+			update_lsp_cache(args.buf, args.data.client_id)
+			vim.cmd.redrawstatus()
 		end,
 	})
 
@@ -93,14 +103,9 @@ function M.setup_core()
 	vim.notify = require("mini.notify").make_notify()
 end
 
---------------------------------------------------------------------------
--- DEFERRED: doesn't need to exist before the first screen is shown.
--- Called via vim.schedule() from pack.lua (next event loop tick), so it
--- isn't counted in measured startup time but still runs effectively
--- instantly, before the user gets a chance to press any key.
---------------------------------------------------------------------------
 function M.setup_deferred()
 	local config = {
+		ai = {},
 		bufremove = {},
 		comment = {},
 		pairs = {},
@@ -137,6 +142,7 @@ function M.setup_deferred()
 
 	local order = {
 		"bufremove",
+		"ai",
 		"comment",
 		"pairs",
 		"surround",
@@ -168,12 +174,28 @@ function M.setup_deferred()
 			{ mode = "o", keys = "i" },
 			{ mode = "x", keys = "a" },
 			{ mode = "x", keys = "i" },
+			{ mode = "n", keys = "'" },
+			{ mode = "n", keys = "`" },
+			{ mode = "n", keys = '"' },
+			{ mode = "x", keys = '"' },
+			{ mode = "i", keys = "<C-r>" },
+			{ mode = "c", keys = "<C-r>" },
 		},
 		clues = {
 			clue.gen_clues.builtin_completion(),
 			clue.gen_clues.g(),
+			clue.gen_clues.marks(),
+			clue.gen_clues.registers(),
 			clue.gen_clues.windows(),
 			clue.gen_clues.z(),
+			{ mode = "n", keys = "<Leader>b", desc = "+Buffer" },
+			{ mode = "n", keys = "<Leader>h", desc = "+Harpoon" },
+			{ mode = "n", keys = "<Leader>l", desc = "+Layout/Lines" },
+			{ mode = "n", keys = "<Leader>n", desc = "+Haunts" },
+			{ mode = "n", keys = "<Leader>p", desc = "+Pick/Pack" },
+			{ mode = "n", keys = "<Leader>t", desc = "+Trouble/LSP" },
+			{ mode = "n", keys = "<Leader>x", desc = "+Diagnostics" },
+			{ mode = "n", keys = "<Leader>y", desc = "+Yank" },
 		},
 	})
 
@@ -183,6 +205,13 @@ function M.setup_deferred()
 	vim.keymap.set("n", "<Leader>pg", "<cmd>Pick grep_live<cr>", { desc = "Grep" })
 	vim.keymap.set("n", "<Leader>pb", "<cmd>Pick buffers<cr>", { desc = "Buffers" })
 	vim.keymap.set("n", "<Leader>ph", "<cmd>Pick help<cr>", { desc = "Help" })
+
+	-- Mini.extra
+	require("mini.extra").setup({})
+	vim.keymap.set("n", "<Leader>po", "<cmd>Pick oldfiles<cr>", { desc = "Recent files" })
+	vim.keymap.set("n", "<Leader>pO", function()
+		require("mini.extra").pickers.oldfiles({ current_dir = true })
+	end, { desc = "Rencent files (cwd)" })
 
 	-- Keymaps for other mini modules
 	vim.keymap.set("n", "<Leader>c", function()
@@ -195,7 +224,6 @@ function M.setup_deferred()
 end
 
 function M.cmdline()
-	require("vim._core.ui2").enable({})
 	require("tiny-cmdline").setup({
 		on_reposition = require("tiny-cmdline").adapters.blink,
 		native_types = {},
