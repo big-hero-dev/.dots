@@ -1,0 +1,6 @@
+customCommands:
+  - key: "C"
+    context: "files"
+    command: "git cz"
+    description: "Commit using git-cz(Commitizen)"
+    output: "terminal"
