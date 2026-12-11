@@ -108,6 +108,7 @@ function M.setup_deferred()
 		ai = {},
 		bufremove = {},
 		comment = {},
+		diff = {},
 		pairs = {},
 		surround = {},
 		move = {
@@ -143,6 +144,7 @@ function M.setup_deferred()
 	local order = {
 		"bufremove",
 		"ai",
+		"diff",
 		"comment",
 		"pairs",
 		"surround",
@@ -221,6 +223,11 @@ function M.setup_deferred()
 	vim.keymap.set("n", "<Leader>ll", function()
 		require("mini.trailspace").trim()
 	end, { desc = "Trim trailing space" })
+
+	vim.keymap.set("n", "<Leader>gd", function()
+		local MiniDiff = require("mini.diff")
+		MiniDiff.toggle_overlay()
+	end, { desc = "Toggle MiniDiff overlay" })
 end
 
 function M.cmdline()
