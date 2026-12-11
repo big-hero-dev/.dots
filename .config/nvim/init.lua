@@ -8,4 +8,3 @@ vim.g.maplocalleader = " "
 require("felix.core.options")
 require("felix.core.keymaps")
 require("felix.core.autocmds")
-require("felix.core.utils")

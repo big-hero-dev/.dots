@@ -85,19 +85,19 @@ map({ "n", "v" }, "s", "<Nop>")
 map("t", "<C-x>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
 
 map("n", "<leader>j", function()
-	require("core.utils").open_package_json()
+	require("felix.core.utils").open_package_json()
 end, { desc = "Open package.json in floating window" })
 
 map("n", "<leader>bd", function()
-	require("core.utils").delete_hidden_buffers()
+	require("felix.core.utils").delete_hidden_buffers()
 end, { desc = "Delete hidden buffers" })
 
 map("n", "<leader>yf", function()
-	require("core.utils").yank_relative_path_with_line()
+	require("felix.core.utils").yank_relative_path_with_line()
 end, { desc = "Yank relative path with line number" })
 
 map("n", "<leader>yp", function()
-	require("core.utils").yank_absolute_path_with_line()
+	require("felix.core.utils").yank_absolute_path_with_line()
 end, { desc = "Yank absolute path with line number" })
 map("x", "<leader>yc", function()
 	-- Phải đọc vùng chọn khi còn đang ở Visual mode ('< và '> chưa được cập nhật)
@@ -106,7 +106,7 @@ map("x", "<leader>yc", function()
 		first, last = last, first
 	end
 	vim.cmd("normal! \27")
-	require("core.utils").copy_as_codeblock(first, last)
+	require("felix.core.utils").copy_as_codeblock(first, last)
 end, { desc = "Copy selection as markdown codeblock" })
 
 ----------------------------------------------------------------------
@@ -115,7 +115,6 @@ end, { desc = "Copy selection as markdown codeblock" })
 local function move(direction, tmux_flag)
 	local current = vim.api.nvim_get_current_win()
 	vim.cmd("wincmd " .. direction)
-	-- Chỉ gọi tmux khi thật sự đang chạy trong tmux (và không chặn UI)
 	if vim.api.nvim_get_current_win() == current and vim.env.TMUX then
 		vim.system({ "tmux", "select-pane", "-" .. tmux_flag })
 	end

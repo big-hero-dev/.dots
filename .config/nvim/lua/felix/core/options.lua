@@ -1,7 +1,7 @@
 ---@diagnostic disable: param-type-mismatch
 local g = vim.g
 
--- Disable unused providers (giảm startup)
+-- Disable unused providers (reduce startup time)
 g.loaded_perl_provider = 0
 g.loaded_ruby_provider = 0
 g.loaded_node_provider = 0

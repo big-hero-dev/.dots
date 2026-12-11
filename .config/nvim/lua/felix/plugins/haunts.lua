@@ -319,12 +319,12 @@ function M._panel_jump(panel_buf, target_win, panel_win)
 			local buf = fn.bufadd(item.path)
 			fn.bufload(buf)
 
-			-- Đóng panel trước
+			-- Close panel first
 			if panel_win and api.nvim_win_is_valid(panel_win) then
 				api.nvim_win_close(panel_win, true)
 			end
 
-			-- Sau đó jump đến vị trí
+			-- After that jump to position
 			api.nvim_set_current_win(target_win)
 			api.nvim_win_set_buf(target_win, buf)
 			api.nvim_win_set_cursor(target_win, { item.lnum, 0 })
@@ -512,7 +512,7 @@ function M.setup(opts)
 	vim.keymap.set("n", "<leader>nP", M.clear_project, {
 		desc = "Delete all in project",
 	})
-	vim.keymap.set("n", "<leader>np", M.open_panel, {
+	vim.keymap.set("n", "<leader>nn", M.open_panel, {
 		desc = "Open panel",
 	})
 end
