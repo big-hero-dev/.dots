@@ -12,7 +12,7 @@ function M.setup_core()
 	vim.o.background = "dark"
 	vim.g.gruvbox_material_enable_italic = 1
 	vim.g.gruvbox_material_better_performance = 1
-	vim.g.gruvbox_material_background = "hard"
+	vim.g.gruvbox_material_background = "soft"
 	vim.g.gruvbox_material_cursor = "auto"
 	vim.g.gruvbox_material_show_eob = 1
 	vim.cmd.colorscheme("gruvbox-material")
