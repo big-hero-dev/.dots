@@ -1,7 +1,7 @@
 theme = gruvbox-material-soft-dark
 
 font-family = "IBM Plex Mono"
-font-size = 15
+font-size = 14
 font-thicken = true
 font-synthetic-style = false
 adjust-cell-height = 10%

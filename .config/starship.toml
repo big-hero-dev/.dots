@@ -1,104 +1,82 @@
-# Pragmatic Craftsman - Gruvbox Material Soft Dark
+# Quiet Gruvbox Material: matches the tmux theme
 command_timeout = 2000
 scan_timeout = 1000
-add_newline = true
+add_newline = false
 
-format = """
-[┌─](#7c6f64) $directory$git_branch$git_status$git_state$nodejs$golang$rust$python$php$docker_context$cmd_duration
-[└─](#7c6f64) $character"""
+format = "$username$hostname$directory$git_branch$git_status$git_state$cmd_duration$character"
 
-right_format = ""
+[profiles]
+# On demand: starship prompt --profile info
+info = "$directory$git_branch$git_status$nodejs$golang$rust$python$php$docker_context\n"
 
 [character]
 success_symbol = "[λ](bold #a9b665)"
 error_symbol = "[λ](bold #ea6962)"
 vimcmd_symbol = "[N](bold #7daea3)"
-format = "$symbol "
+
+[username]
+style_user = "#d8a657"
+style_root = "bold #ea6962"
+format = "[$user]($style) "
+
+[hostname]
+style = "#89b482"
+format = "[@$hostname]($style) "
 
 [directory]
-style = "bold #a9b665"
+style = "bold #d8a657"
 format = "[$path]($style) "
-truncation_length = 3
+truncation_length = 2
 truncation_symbol = "…/"
-truncate_to_repo = true
-read_only = " 󰌾"
-read_only_style = "#ea6962"
 
 [git_branch]
-symbol = " "
-style = "#d3869b"
-format = "[$symbol$branch]($style) "
+style = "#928374"
+format = "[$branch]($style) "
 
+# One quiet mark when the tree is dirty, plus ahead/behind
 [git_status]
-style = "#ea6962"
-format = "[\\[$all_status$ahead_behind\\]]($style) "
+style = "#e78a4e"
+format = "([$all_status$ahead_behind]($style) )"
+conflicted = "✖"
+stashed = ""
+deleted = "[•](#ea6962)"
+renamed = "[•](#89b482)"
+modified = "[•](#e78a4e)"
+staged = "[•](#a9b665)"
+untracked = "[•](#928374)"
+ahead = "⇡"
+behind = "⇣"
+diverged = "⇕"
 
 [git_state]
 style = "#e78a4e"
 format = "[$state]($style) "
 
-[nodejs]
-symbol = " "
-style = "#89b482"
-format = "[$symbol$version]($style) "
-
-[golang]
-symbol = " "
-style = "#7daea3"
-format = "[$symbol$version]($style) "
-
-[rust]
-symbol = " "
-style = "#e78a4e"
-format = "[$symbol$version]($style) "
-
-[python]
-symbol = " "
-style = "#d8a657"
-format = "[$symbol$version( $virtualenv)]($style) "
-
-[php]
-symbol = " "
-style = "#d3869b"
-format = "[$symbol$version]($style) "
-
-[docker_context]
-symbol = " "
-style = "#7daea3"
-format = "[$symbol$context]($style) "
-
 [cmd_duration]
 min_time = 2000
-show_milliseconds = false
 style = "#928374"
 format = "[$duration]($style) "
 
-[time]
-disabled = true
+[nodejs]
+style = "#89b482"
+format = "[node $version]($style) "
 
-[username]
-disabled = true
+[golang]
+style = "#7daea3"
+format = "[go $version]($style) "
 
-[hostname]
-disabled = true
+[rust]
+style = "#e78a4e"
+format = "[rust $version]($style) "
 
-[kubernetes]
-disabled = true
+[python]
+style = "#d8a657"
+format = "[py $version]($style) "
 
-[aws]
-disabled = true
+[php]
+style = "#d3869b"
+format = "[php $version]($style) "
 
-[gcloud]
-disabled = true
-
-[terraform]
-disabled = true
-
-[java]
-disabled = true
-
-[c]
-disabled = true
-
-[elixir]
-disabled = true
+[docker_context]
+style = "#7daea3"
+format = "[docker $context]($style) "

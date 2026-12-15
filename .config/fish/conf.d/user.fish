@@ -69,6 +69,10 @@ function fish_cursor_shape --on-event fish_prompt
     printf '\e[2 q'
 end
 
+function __newline_after_cmd --on-event fish_postexec
+    string match -qr '^\s*(clear|reset)\b' -- $argv[1]; or echo
+end
+
 
 # =========================================================
 # Integrations
