@@ -28,7 +28,7 @@ end)
 
 -- Global
 g.editorconfig = false
-g.border = "rounded"
+g.border = "single"
 vim.o.winborder = g.border
 g.toggle_colemark = true
 
