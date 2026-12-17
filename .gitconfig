@@ -17,10 +17,9 @@
 [alias]
 	# --- ESSENTIAL SHORTHANDS ---
 	st = status
-	co = checkout
-	cob = checkout -b
+	sw = switch
+	swc = switch -c
 	cm = commit -m
-	aa = add -A .
 	br = branch
 
 	# --- SMART SYNCING (No need to type branch name) ---
