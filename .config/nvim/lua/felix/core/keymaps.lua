@@ -113,6 +113,10 @@ end, { desc = "Copy selection as markdown codeblock" })
 -- Tmux-aware window navigation
 ----------------------------------------------------------------------
 local function move(direction, tmux_flag)
+	if vim.fn.mode() == "t" then
+		vim.cmd("stopinsert")
+	end
+
 	local current = vim.api.nvim_get_current_win()
 	vim.cmd("wincmd " .. direction)
 	if vim.api.nvim_get_current_win() == current and vim.env.TMUX then
@@ -120,16 +124,16 @@ local function move(direction, tmux_flag)
 	end
 end
 
-map("n", "<C-Left>", function()
+map({ "n", "t" }, "<C-Left>", function()
 	move("h", "L")
 end, opts)
-map("n", "<C-Down>", function()
+map({ "n", "t" }, "<C-Down>", function()
 	move("j", "D")
 end, opts)
-map("n", "<C-Up>", function()
+map({ "n", "t" }, "<C-Up>", function()
 	move("k", "U")
 end, opts)
-map("n", "<C-Right>", function()
+map({ "n", "t" }, "<C-Right>", function()
 	move("l", "R")
 end, opts)
 
