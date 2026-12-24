@@ -5,6 +5,8 @@ end
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 
-require("felix.core.options")
-require("felix.core.keymaps")
-require("felix.core.autocmds")
+require("felix.options")
+require("felix.keymaps")
+require("felix.autocmds")
+
+-- Plugin: xem plugin/*.lua (Neovim tự nạp theo thứ tự tên file)

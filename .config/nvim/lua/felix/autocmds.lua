@@ -80,18 +80,6 @@ autocmd("VimResized", {
 })
 
 ----------------------------------------------------------------------
--- Checktime on focus
-----------------------------------------------------------------------
-autocmd("FocusGained", {
-	group = augroup("checktime", { clear = true }),
-	callback = function()
-		if vim.bo.buftype ~= "nofile" then
-			vim.cmd("checktime")
-		end
-	end,
-})
-
-----------------------------------------------------------------------
 -- Auto create parent directories on save
 ----------------------------------------------------------------------
 autocmd("BufWritePre", {

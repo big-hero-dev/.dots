@@ -1,7 +1,9 @@
--- lua/plugins/treesitter.lua
--- Dành cho nvim-treesitter nhánh `main`: nhánh này KHÔNG còn các option
--- ensure_installed / auto_install / highlight.enable trong setup(), và không tự
--- bật highlight. Phải tự cài parser và tự gọi vim.treesitter.start().
+-- nvim-treesitter nhánh `main`: tự cài parser và tự gọi vim.treesitter.start().
+vim.pack.add({
+	{ src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
+	"https://github.com/nvim-treesitter/nvim-treesitter-context",
+	"https://github.com/windwp/nvim-ts-autotag",
+})
 
 local ts = require("nvim-treesitter")
 
@@ -54,28 +56,19 @@ vim.api.nvim_create_autocmd("FileType", {
 		if not lang or not pcall(vim.treesitter.start, args.buf, lang) then
 			return
 		end
-		vim.wo[0][0].foldmethod = "expr"
-		vim.wo[0][0].foldexpr = "v:lua.vim.treesitter.foldexpr()"
+		if args.buf == vim.api.nvim_get_current_buf() then
+			vim.wo[0][0].foldmethod = "expr"
+			vim.wo[0][0].foldexpr = "v:lua.vim.treesitter.foldexpr()"
+		end
 	end,
 })
 
--- Rainbow delimiters
-pcall(function()
-	require("rainbow-delimiters.setup").setup()
-end)
+require("treesitter-context").setup({
+	max_lines = 3,
+})
 
--- Context
-pcall(function()
-	require("treesitter-context").setup({
-		enable = true,
-		max_lines = 3,
-	})
-end)
-
--- Autotag
-pcall(function()
-	require("nvim-ts-autotag").setup({
-		enable = true,
-		disable = { "php" },
-	})
-end)
+require("nvim-ts-autotag").setup({
+	per_filetype = {
+		php = { enable_close = false, enable_rename = false },
+	},
+})

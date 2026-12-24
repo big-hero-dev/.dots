@@ -1,9 +1,18 @@
-local M = {}
+local function gh(repo)
+	return "https://github.com/" .. repo
+end
+
+vim.pack.add({
+	gh("sainnhe/gruvbox-material"),
+	gh("nvim-mini/mini.nvim"),
+	gh("rachartier/tiny-cmdline.nvim"),
+	gh("b0o/incline.nvim"),
+})
 
 --------------------------------------------------------------------------
--- CORE
+-- Cần ngay cho màn hình đầu tiên
 --------------------------------------------------------------------------
-function M.setup_core()
+local function setup_core()
 	pcall(function()
 		require("vim._core.ui2").enable({})
 	end)
@@ -56,11 +65,6 @@ function M.setup_core()
 	})
 
 	-- Mini modules needed immediately so statusline / tabline / icons render correctly
-	require("mini.basics").setup({
-		options = { basic = false },
-		mappings = { basic = false },
-		autocommands = { basic = false },
-	})
 	require("mini.align").setup({})
 	require("mini.icons").setup({})
 	require("mini.icons").mock_nvim_web_devicons()
@@ -103,12 +107,10 @@ function M.setup_core()
 	vim.notify = require("mini.notify").make_notify()
 end
 
-function M.setup_deferred()
+local function setup_deferred()
 	local config = {
 		ai = {},
 		bufremove = {},
-		comment = {},
-		diff = {},
 		pairs = {},
 		surround = {},
 		move = {
@@ -144,8 +146,6 @@ function M.setup_deferred()
 	local order = {
 		"bufremove",
 		"ai",
-		"diff",
-		"comment",
 		"pairs",
 		"surround",
 		"move",
@@ -203,6 +203,7 @@ function M.setup_deferred()
 
 	-- Mini.pick
 	require("mini.pick").setup({})
+	vim.ui.select = require("mini.pick").ui_select
 	vim.keymap.set("n", "<Leader><Leader>", "<cmd>Pick files<cr>", { desc = "Pick files" })
 	vim.keymap.set("n", "<Leader>pg", "<cmd>Pick grep_live<cr>", { desc = "Grep" })
 	vim.keymap.set("n", "<Leader>pb", "<cmd>Pick buffers<cr>", { desc = "Buffers" })
@@ -228,17 +229,36 @@ function M.setup_deferred()
 		local MiniDiff = require("mini.diff")
 		MiniDiff.toggle_overlay()
 	end, { desc = "Toggle MiniDiff overlay" })
+
+	require("incline").setup()
+
+	-- mini.files (tự setup, không cần lazy)
+	require("mini.files").setup({ mappings = { go_in = "i", go_in_plus = "I" } })
+	vim.keymap.set("n", "<leader>e", function()
+		local name = vim.api.nvim_buf_get_name(0)
+		require("mini.files").open(vim.uv.fs_stat(name) and name or vim.uv.cwd())
+	end, { desc = "Explorer" })
+
+	require("mini.map").setup({})
+	vim.keymap.set("n", "<leader>m", function()
+		require("mini.map").toggle()
+	end, { desc = "Toggle map" })
+	vim.keymap.set("n", "<leader>M", function()
+		require("mini.map").toggle_focus()
+	end, { desc = "Toggle map focus" })
 end
 
-function M.cmdline()
-	require("tiny-cmdline").setup({
-		on_reposition = require("tiny-cmdline").adapters.blink,
-		native_types = {},
-		border = vim.g.border,
-		position = {
-			y = "20%",
-		},
-	})
-end
+setup_core()
+vim.schedule(setup_deferred)
 
-return M
+vim.api.nvim_create_autocmd("UIEnter", {
+	once = true,
+	callback = function()
+		require("tiny-cmdline").setup({
+			on_reposition = require("tiny-cmdline").adapters.blink,
+			native_types = {},
+			border = vim.g.border,
+			position = { y = "20%" },
+		})
+	end,
+})

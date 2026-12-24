@@ -1,3 +1,5 @@
+vim.pack.add({ "https://github.com/stevearc/conform.nvim" })
+
 require("conform").setup({
 	formatters_by_ft = {
 		lua = { "stylua" },
@@ -35,3 +37,7 @@ vim.api.nvim_create_user_command("FormatToggle", function(args)
 		(args.bang and "Buffer" or "Global") .. " autoformat: " .. (scope.disable_autoformat and "OFF" or "ON")
 	)
 end, { bang = true, desc = "Toggle format on save" })
+
+vim.keymap.set("n", "<leader>f", function()
+	require("conform").format({ async = true, lsp_format = "fallback", timeout_ms = 3000 })
+end, { desc = "Format code" })

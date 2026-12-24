@@ -85,19 +85,19 @@ map({ "n", "v" }, "s", "<Nop>")
 map("t", "<C-x>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
 
 map("n", "<leader>j", function()
-	require("felix.core.utils").open_package_json()
+	require("felix.utils").open_package_json()
 end, { desc = "Open package.json in floating window" })
 
 map("n", "<leader>bd", function()
-	require("felix.core.utils").delete_hidden_buffers()
+	require("felix.utils").delete_hidden_buffers()
 end, { desc = "Delete hidden buffers" })
 
 map("n", "<leader>yf", function()
-	require("felix.core.utils").yank_relative_path_with_line()
+	require("felix.utils").yank_relative_path_with_line()
 end, { desc = "Yank relative path with line number" })
 
 map("n", "<leader>yp", function()
-	require("felix.core.utils").yank_absolute_path_with_line()
+	require("felix.utils").yank_absolute_path_with_line()
 end, { desc = "Yank absolute path with line number" })
 map("x", "<leader>yc", function()
 	-- Phải đọc vùng chọn khi còn đang ở Visual mode ('< và '> chưa được cập nhật)
@@ -106,7 +106,7 @@ map("x", "<leader>yc", function()
 		first, last = last, first
 	end
 	vim.cmd("normal! \27")
-	require("felix.core.utils").copy_as_codeblock(first, last)
+	require("felix.utils").copy_as_codeblock(first, last)
 end, { desc = "Copy selection as markdown codeblock" })
 
 ----------------------------------------------------------------------
@@ -136,22 +136,6 @@ end, opts)
 map({ "n", "t" }, "<C-Right>", function()
 	move("l", "R")
 end, opts)
-
-----------------------------------------------------------------------
--- Format
-----------------------------------------------------------------------
-map("n", "<Leader>f", function()
-	local ok, conform = pcall(require, "conform")
-	if ok then
-		conform.format({
-			async = true,
-			lsp_format = "fallback",
-			timeout_ms = 3000,
-		})
-	else
-		vim.lsp.buf.format({ async = true })
-	end
-end, { desc = "Format code" })
 
 -- Activate Colemak layout on startup
 active_layout()
