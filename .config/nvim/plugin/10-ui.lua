@@ -249,16 +249,10 @@ local function setup_deferred()
 end
 
 setup_core()
-vim.schedule(setup_deferred)
-
-vim.api.nvim_create_autocmd("UIEnter", {
-	once = true,
-	callback = function()
-		require("tiny-cmdline").setup({
-			on_reposition = require("tiny-cmdline").adapters.blink,
-			native_types = {},
-			border = vim.g.border,
-			position = { y = "20%" },
-		})
-	end,
+require("tiny-cmdline").setup({
+	native_types = {},
+	border = vim.g.border,
+	position = { y = "20%" },
 })
+
+vim.schedule(setup_deferred)
