@@ -1,0 +1,43 @@
+# Khuyến nghị: dùng ~/.config/task/taskrc nếu muốn gom gọn vào dotfiles XDG
+data.location=~/.local/share/task
+hooks.location=~/.config/task/hooks
+news.version=3.5.0
+
+default.command=next
+weekstart=monday
+search.case.sensitive=no
+verbose=blank,footnote,label,new-id,affected,edit,special,project,sync,unwait
+
+# --- Gruvbox Material Soft Dark ---
+color.label=bold yellow
+color.label.sort=bold bright yellow
+color.alternate=on color237
+color.header=cyan
+color.footnote=color245
+color.warning=bold yellow
+color.error=bold red
+color.debug=magenta
+
+color.active=black on green
+color.scheduled=blue
+color.until=magenta
+color.blocking=black on yellow
+color.blocked=color243
+color.recurring=cyan
+
+color.overdue=bold red
+color.due.today=bold yellow
+color.due=yellow
+
+color.uda.priority.H=bold red
+color.uda.priority.M=yellow
+color.uda.priority.L=green
+
+color.project.none=
+color.tag.none=
+color.tagged=cyan
+
+color.completed=color243
+color.deleted=color239
+color.undo.before=red
+color.undo.after=green
