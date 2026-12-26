@@ -9,4 +9,4 @@ require("felix.options")
 require("felix.keymaps")
 require("felix.autocmds")
 
--- Plugin: xem plugin/*.lua (Neovim tự nạp theo thứ tự tên file)
+-- Plugin: view plugin/*.lua (Neovim auto-load files in filename order)

@@ -10,7 +10,7 @@ vim.pack.add({
 })
 
 --------------------------------------------------------------------------
--- Cần ngay cho màn hình đầu tiên
+-- Required immediately on startup.
 --------------------------------------------------------------------------
 local function setup_core()
 	pcall(function()
@@ -48,7 +48,7 @@ local function setup_core()
 		end,
 	})
 
-	-- Khi LspDetach chạy, client vẫn còn trong danh sách => loại nó ra thủ công
+	-- On LspDetach, the client is still listed, so romeve it manually
 	vim.api.nvim_create_autocmd("LspDetach", {
 		group = vim.api.nvim_create_augroup("statusline_lsp_detach", { clear = true }),
 		callback = function(args)
@@ -232,7 +232,7 @@ local function setup_deferred()
 
 	require("incline").setup()
 
-	-- mini.files (tự setup, không cần lazy)
+	-- mini.files
 	require("mini.files").setup({ mappings = { go_in = "i", go_in_plus = "I" } })
 	vim.keymap.set("n", "<leader>e", function()
 		local name = vim.api.nvim_buf_get_name(0)

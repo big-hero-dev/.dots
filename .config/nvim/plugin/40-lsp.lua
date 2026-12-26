@@ -1,4 +1,4 @@
--- Config riêng của từng server nằm ở after/lsp/<tên>.lua
+-- Server-specific configs: after/lsp/<name>.lua
 vim.pack.add({
 	"https://github.com/neovim/nvim-lspconfig",
 	"https://github.com/mason-org/mason.nvim",
@@ -27,7 +27,7 @@ require("mason-lspconfig").setup({
 })
 
 ----------------------------------------------------------------------
--- LspAttach: chạy 1 lần cho mỗi (client, buffer), thay cho on_attach lặp ở từng server
+-- LspAttach: runs once per (client, buffer); replaces per-server on_attach
 ----------------------------------------------------------------------
 vim.api.nvim_create_autocmd("LspAttach", {
 	group = vim.api.nvim_create_augroup("lsp_attach", { clear = true }),

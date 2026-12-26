@@ -1,5 +1,5 @@
 vim.pack.add({
-	-- tag 1.*: bản ổn định, tự tải binary Rust (v2 đang phát triển, nhiều breaking change)
+	-- tag 1.*: stable release; auto-fetches Rust binary
 	{ src = "https://github.com/saghen/blink.cmp", version = vim.version.range("1.*") },
 	"https://github.com/rafamadriz/friendly-snippets",
 })

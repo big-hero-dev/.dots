@@ -1,4 +1,4 @@
--- nvim-treesitter nhánh `main`: tự cài parser và tự gọi vim.treesitter.start().
+-- nvim-treesitter/main: auto-install parsers and calls vim.treesitter.start()
 vim.pack.add({
 	{ src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
 	"https://github.com/nvim-treesitter/nvim-treesitter-context",
@@ -27,7 +27,7 @@ local ensure_installed = {
 	"markdown_inline",
 }
 
--- Cài các parser còn thiếu (chạy bất đồng bộ, cần `tree-sitter` CLI + trình biên dịch C)
+-- Install missing parsers (async, requires `tree-sitter` CLI and a C compiler)
 vim.schedule(function()
 	if vim.fn.executable("tree-sitter") ~= 1 then
 		vim.notify(
@@ -45,7 +45,7 @@ vim.schedule(function()
 	end
 end)
 
--- Bật highlight + fold bằng treesitter cho mọi filetype có parser
+-- Enable treesitter highlight/fold for filetypes with a parser
 vim.api.nvim_create_autocmd("FileType", {
 	group = vim.api.nvim_create_augroup("treesitter_start", { clear = true }),
 	callback = function(args)

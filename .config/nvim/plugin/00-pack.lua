@@ -1,4 +1,4 @@
--- Hook build + lệnh quản lý plugin. Phải chạy trước mọi vim.pack.add.
+-- Build-hook and command manager plugin; muse be called before every vim.pack.add()
 vim.api.nvim_create_autocmd("PackChanged", {
 	group = vim.api.nvim_create_augroup("pack_hooks", { clear = true }),
 	callback = function(ev)
@@ -27,8 +27,8 @@ vim.keymap.set("n", "<leader>U", function()
 	vim.pack.update()
 end, { desc = "Pack update" })
 
--- Mọi plugin đều được khai báo bằng vim.pack.add lúc khởi động,
--- nên plugin không active chắc chắn là plugin đã bỏ khỏi config.
+-- All plugins are declared with vim.pack.add on startup,
+-- so any inactive plugin must have been removed from the config.
 vim.keymap.set("n", "<leader>pc", function()
 	local unused = vim.iter(vim.pack.get())
 		:filter(function(p)
@@ -41,7 +41,7 @@ vim.keymap.set("n", "<leader>pc", function()
 
 	if #unused == 0 then
 		vim.notify("No unused plugins")
-	elseif vim.fn.confirm("Xoá: " .. table.concat(unused, ", "), "&Yes\n&No", 2) == 1 then
+	elseif vim.fn.confirm("Delete: " .. table.concat(unused, ", "), "&Yes\n&No", 2) == 1 then
 		vim.pack.del(unused)
 	end
 end, { desc = "Pack clean" })
